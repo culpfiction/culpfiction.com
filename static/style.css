@@ -168,3 +168,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.01
   html { scroll-behavior: auto; }
   .card-media img, .play-icon { transition: none; }
 }
+
+/* Background artwork: one image filling the window, fixed while the page scrolls */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(/images/pattern.jpg) center / cover no-repeat; opacity: var(--pattern, .1); pointer-events: none; }
+body { position: relative; isolation: isolate; }
