@@ -313,11 +313,12 @@ def page(site, title, content, desc="", current="", body_class=""):
 def card(p, cats):
     tags = " · ".join(esc(t) for t in p["tags"][:2])
     data_cats = " ".join(cats)
+    frames = f' data-frames="{esc(" ".join(p["frames"]))}"' if p.get("frames") else ""
     preview = ""
     if p["preview"]:
         preview = (f'<video class="card-preview" src="/{esc(p["preview"].lstrip("/"))}" muted loop playsinline '
                    f'preload="none" aria-hidden="true"></video>')
-    return f"""<li class="card" data-cats="{data_cats}">
+    return f"""<li class="card" data-cats="{data_cats}"{frames}>
   <a href="/{p['slug']}/">
     <span class="card-media"><img src="{esc(p['card_src'])}" alt="" loading="lazy">{preview}</span>
     <span class="card-text"><span class="card-title">{esc(p['title'])}</span><span class="card-tags">{tags}</span></span>
@@ -493,6 +494,16 @@ def card_image(p):
     return p["thumb_src"]
 
 
+def hover_frames(p):
+    """Stills that flip while a card is hovered, for projects without a
+    preview clip: static/images/frames/<slug>-1.jpg, -2.jpg, ... in order."""
+    if p["preview"]:
+        return []
+    files = sorted((STATIC / "images" / "frames").glob(f"{p['slug']}-*.jpg"),
+                   key=lambda f: int(re.search(r"-(\d+)$", f.stem).group(1)))
+    return [f"/images/frames/{f.name}" for f in files]
+
+
 def build():
     site = load_site()
     everything = load_projects()
@@ -519,6 +530,7 @@ def build():
         p["html"] = render_body(p["body"], p["slug"], p["title"])
     for p in projects:
         p["card_src"] = card_image(p)
+        p["frames"] = hover_frames(p)
 
     reel = next((p for p in projects if p["featured"]), None)
     # The featured reel plays from the hero, so it isn't repeated in the work grid.
