@@ -304,12 +304,11 @@ def page(site, title, content, desc="", current="", body_class=""):
 def card(p, cats):
     tags = " · ".join(esc(t) for t in p["tags"][:2])
     data_cats = " ".join(cats)
-    frames = f' data-frames="{esc(" ".join(p["frames"]))}"' if p.get("frames") else ""
     preview = ""
     if p["preview"]:
         preview = (f'<video class="card-preview" src="/{esc(p["preview"].lstrip("/"))}" muted loop playsinline '
                    f'preload="none" aria-hidden="true"></video>')
-    return f"""<li class="card" data-cats="{data_cats}"{frames}>
+    return f"""<li class="card" data-cats="{data_cats}">
   <a href="/{p['slug']}/">
     <span class="card-media"><img src="{esc(p['card_src'])}" alt="" loading="lazy">{preview}</span>
     <span class="card-text"><span class="card-title">{esc(p['title'])}</span><span class="card-tags">{tags}</span></span>
@@ -465,40 +464,11 @@ def write(path, text):
 
 
 def card_image(p):
-    """A large still for the work grid: the card: field if set, otherwise the
-    first video's still at full size, otherwise the old Cargo thumbnail."""
+    """The image for the work grid: the card: field if set, otherwise the
+    hand-picked thumbnail carried over from Cargo."""
     if p["card"]:
         return localize(p["card"], f"card-{p['slug']}")
-    url = first_video(p["body"]) or ""
-    m = YT.search(url)
-    if m:
-        vid = m.group(1)
-        yt = f"https://i.ytimg.com/vi/{vid}/"
-        return localize(yt + "maxresdefault.jpg", f"card-{p['slug']}",
-                        fallbacks=[yt + "maxres2.jpg", yt + "sddefault.jpg", yt_still(vid)])
-    m = VM.search(url)
-    if m and vimeo_thumb(m.group(1)):
-        small = vimeo_thumb(m.group(1))
-        big = re.sub(r"_\d+(x\d+)?(\.\w+)?$", r"_1280x720\2", small)
-        return localize(big, f"card-{p['slug']}", fallbacks=[small])
     return p["thumb_src"]
-
-
-def hover_frames(p):
-    """Three stills from across the first YouTube video (YouTube makes these
-    automatically), shown in turn while a card is hovered."""
-    if p["preview"]:
-        return []
-    m = YT.search(first_video(p["body"]) or "")
-    if not m:
-        return []
-    yt = f"https://i.ytimg.com/vi/{m.group(1)}/"
-    frames = []
-    for n in (1, 2, 3):
-        src = localize(yt + f"maxres{n}.jpg", f"frames/{p['slug']}-{n}", fallbacks=[yt + f"hq{n}.jpg"])
-        if src:
-            frames.append(src)
-    return frames
 
 
 def build():
@@ -527,7 +497,6 @@ def build():
         p["html"] = render_body(p["body"], p["slug"], p["title"])
     for p in projects:
         p["card_src"] = card_image(p)
-        p["frames"] = hover_frames(p)
 
     reel = next((p for p in projects if p["featured"]), None)
     if site.get("hero_image"):

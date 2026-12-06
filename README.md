@@ -28,7 +28,7 @@ https://vimeo.com/123456789
 Optional fields, all one line each above the `---`:
 
 * `role:`, `client:`, `year:` show as a details row next to the project title.
-* `card:` is the big image for the homepage grid (16:9, at least 1280×720 looks best). Leave it out and the first video's still is used.
+* `card:` is the image for the homepage grid (1280×840 or larger, the same 32:21 shape as the old thumbnails). Leave it out and the hand-picked `thumb-<name>` image from Cargo is used.
 * `preview:` is a short silent clip, e.g. `images/clips/stormgate.mp4`, that plays when someone hovers the card. Keep it 3–5 seconds, 16:9, under about 2 MB.
 * `thumb:` is the old small thumbnail, only used when there's no video still.
 
@@ -43,7 +43,7 @@ Optional fields, all one line each above the `---`:
 
 The Contact page (at /contact/; the old /about/ and /Contact/ addresses show it too) uses the text and photo in `content/about.md`.
 
-Hovering a project card flips through three stills from across its first YouTube video. A `preview:` clip replaces that.
+Add a `preview:` clip to a project to have it play when its card is hovered.
 
 Then run `python build.py` again.
 

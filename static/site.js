@@ -49,33 +49,6 @@
     });
   }
 
-  // Hovering a card flips through stills from across its video.
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      window.matchMedia("(hover: hover)").matches) {
-    document.querySelectorAll(".card[data-frames]").forEach(function (card) {
-      var srcs = card.getAttribute("data-frames").split(" ");
-      var media = card.querySelector(".card-media");
-      var img = null, timer = null, n = 0;
-      card.addEventListener("mouseenter", function () {
-        if (!img) {
-          img = document.createElement("img");
-          img.className = "card-frame";
-          img.alt = "";
-          media.appendChild(img);
-          srcs.forEach(function (s) { new Image().src = s; }); // preload
-        }
-        n = 0;
-        img.src = srcs[0];
-        card.classList.add("flipping");
-        timer = setInterval(function () { n = (n + 1) % srcs.length; img.src = srcs[n]; }, 750);
-      });
-      card.addEventListener("mouseleave", function () {
-        clearInterval(timer);
-        card.classList.remove("flipping");
-      });
-    });
-  }
-
   // Short preview clips play while a card is hovered.
   var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelectorAll(".card-preview").forEach(function (v) {
