@@ -44,8 +44,6 @@ def load_projects():
     projects = []
     for f in sorted((CONTENT / "projects").glob("*.md")):
         meta, body = read_meta(f.read_text(encoding="utf-8"))
-        if meta.get("hidden", "").lower() in ("yes", "true"):
-            continue
         slug = meta.get("slug") or re.sub(r"^\d+[-_ ]*", "", f.stem)
         tags = [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
         projects.append({
@@ -54,6 +52,7 @@ def load_projects():
             "tags": tags,
             "thumb": meta.get("thumb", ""),
             "featured": meta.get("featured", "").lower() in ("yes", "true"),
+            "hidden": meta.get("hidden", "").lower() in ("yes", "true"),
             "body": body,
         })
     return projects
@@ -206,13 +205,16 @@ def write(path, text):
 
 def build():
     site = load_site()
-    projects = load_projects()
-    print(f"Building {len(projects)} projects")
+    everything = load_projects()
+    projects = [p for p in everything if not p["hidden"]]
+    print(f"Building {len(projects)} projects ({len(everything) - len(projects)} hidden)")
 
     if site.get("logo"):
         site["logo_path"] = localize(site["logo"], "header")
 
-    for p in projects:
+    # Hidden projects get their images saved too, so they're kept even
+    # after the old host goes away; they just aren't published.
+    for p in everything:
         thumb = p["thumb"]
         if not thumb:
             vid = first_youtube_id(p["body"])
