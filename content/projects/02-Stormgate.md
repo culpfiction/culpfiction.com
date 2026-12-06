@@ -1,6 +1,7 @@
 title: Stormgate
 tags: games, motion design
 thumb:
+preview: video/previews/Stormgate.mp4
 ---
 ## Cinematics, Lighting, FX
 

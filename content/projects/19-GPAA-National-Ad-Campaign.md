@@ -1,6 +1,7 @@
 title: GPAA National Ad Campaign
 tags: Broadcast Spot
 thumb: https://payload.cargocollective.com/1/0/6062/4414372/prt_320x210_1352588291.jpg
+preview: video/previews/GPAA-National-Ad-Campaign.mp4
 ---
 https://www.youtube.com/watch?v=KT6mtI9__Iw
 

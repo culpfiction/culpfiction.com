@@ -1,6 +1,7 @@
 title: Gold Fever
 tags: reality television
 thumb: https://payload.cargocollective.com/1/0/6062/7865930/prt_320x210_1432576103_2x.png
+preview: video/previews/Gold-Fever-1.mp4
 ---
 https://www.youtube.com/watch?v=ieJaeh0ZE7U
 

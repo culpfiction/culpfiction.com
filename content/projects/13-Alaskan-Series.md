@@ -1,6 +1,7 @@
 title: Alaskan Series
 tags: documentary television
 thumb: https://payload.cargocollective.com/1/0/6062/7865807/prt_320x210_1399615011.jpg
+preview: video/previews/Alaskan-Series.mp4
 ---
 https://www.youtube.com/watch?v=1PBtZaElyHk
 

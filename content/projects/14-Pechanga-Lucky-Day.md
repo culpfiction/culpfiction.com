@@ -1,6 +1,7 @@
 title: Pechanga Lucky Day
 tags: editing
 thumb:
+preview: video/previews/Pechanga-Lucky-Day.mp4
 ---
 https://www.youtube.com/watch?v=Rdj46NyWX90
 

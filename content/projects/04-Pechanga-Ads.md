@@ -1,6 +1,7 @@
 title: Pechanga Ads
 tags: editing, motion design
 thumb:
+preview: video/previews/Pechanga-Ads.mp4
 ---
 https://www.youtube.com/watch?v=zRTJioxZPCA
 

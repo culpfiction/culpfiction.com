@@ -1,6 +1,7 @@
 title: Farmland Sizzle
 tags: reality television
 thumb: https://payload.cargocollective.com/1/0/6062/7866408/prt_320x210_1399626405.jpg
+preview: video/previews/Farmland-Sizzle.mp4
 ---
 https://www.youtube.com/watch?v=pI-SDITs1oM
 

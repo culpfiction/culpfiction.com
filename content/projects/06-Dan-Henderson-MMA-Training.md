@@ -1,6 +1,7 @@
 title: Dan Henderson MMA Training
 tags: producing, editing, motion design
 thumb: https://payload.cargocollective.com/1/0/6062/10179299/prt_320x210_1447830536_2x.jpg
+preview: video/previews/Dan-Henderson-MMA-Training.mp4
 ---
 https://www.youtube.com/watch?v=HTYUfGSD2Sw
 

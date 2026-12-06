@@ -1,6 +1,7 @@
 title: Joshua Tree: Threatened Wonderland
 tags: documentary
 thumb: https://payload.cargocollective.com/1/0/6062/10877312/prt_320x210_1454651133_2x.jpg
+preview: video/previews/Joshua-Tree-Threatened-Wonderland.mp4
 ---
 https://www.youtube.com/watch?v=3S7GzeG84hg
 
