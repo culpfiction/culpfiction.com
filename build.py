@@ -283,6 +283,15 @@ def page(site, title, content, desc="", current="", body_class=""):
 <meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{esc(site.get("url", "").rstrip("/"))}/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/images/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<meta name="theme-color" content="#0c0c0d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
@@ -512,6 +521,8 @@ def build():
         p["card_src"] = card_image(p)
 
     reel = next((p for p in projects if p["featured"]), None)
+    # The featured reel plays from the hero, so it isn't repeated in the work grid.
+    work = [p for p in projects if p is not reel]
     if site.get("hero_image"):
         site["hero_src"] = localize(site["hero_image"], "hero")
     elif reel:
@@ -534,12 +545,13 @@ def build():
     shutil.copytree(STATIC, OUT)
 
     write(OUT / "index.html", page(site, site.get("title", "culpfiction"),
-                                   home_page(site, projects, categories, reel), current="work", body_class="home"))
+                                   home_page(site, work, categories, reel), current="work", body_class="home"))
 
-    for i, p in enumerate(projects):
+    for p in projects:
         desc = " ".join(re.sub(r"<[^>]+>", " ", p["html"]).split())[:160]
-        prev = projects[i - 1] if i > 0 else None
-        nxt = projects[i + 1] if i + 1 < len(projects) else None
+        i = work.index(p) if p in work else -1
+        prev = work[i - 1] if i > 0 else None
+        nxt = work[i + 1] if 0 <= i < len(work) - 1 else (work[0] if i == -1 and work else None)
         write(OUT / p["slug"] / "index.html", page(site, p["title"], project_page(p, prev, nxt), desc))
 
     if about:
@@ -550,7 +562,7 @@ def build():
         write(OUT / "about" / "index.html", about)
 
     tags = {}
-    for p in projects:
+    for p in work:
         for t in p["tags"]:
             tags.setdefault(t, []).append(p)
     for t, ps in tags.items():
@@ -559,10 +571,18 @@ def build():
                 f'<div class="section-head"><h1>{esc(t)}</h1></div>{cards}</section>')
         write(OUT / "filter" / tag_slug(t) / "index.html", page(site, t, body))
 
-    _, cards = grid(projects, categories)
+    _, cards = grid(work, categories)
     write(OUT / "404.html", page(site, "Not found",
           f'<section class="wrap work"><div class="section-head"><h1>Page not found</h1></div>'
           f'<p class="lead">That page may have moved. Here is all the work instead.</p>{cards}</section>'))
+    base = site.get("url", "").rstrip("/")
+    if base:
+        paths = ["/", "/contact/"] + [f"/{p['slug']}/" for p in projects]
+        urls = "\n".join(f"  <url><loc>{esc(base + u)}</loc></url>" for u in paths)
+        write(OUT / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
+              f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n')
+        write(OUT / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
+
     print(f"Done. {len(projects)} project pages, {len(tags)} tag pages -> {OUT.relative_to(ROOT)}/")
 
 

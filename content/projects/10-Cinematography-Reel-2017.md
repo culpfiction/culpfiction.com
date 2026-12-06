@@ -1,4 +1,4 @@
-title: Cinematography Reel 2017
+title: Cinematography Reel
 tags: cinematography
 thumb: https://payload.cargocollective.com/1/0/6062/13010155/prt_320x210_1499910026_2x.PNG
 ---

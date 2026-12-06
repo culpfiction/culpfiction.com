@@ -1,4 +1,5 @@
 title: culpfiction
+url: https://culpfiction.com
 owner: Chris Culp
 description: Chris Culp: video, games and motion design. 3D for game trailers, motion design, editing and cinematography for brands and television.
 logo: images/logo.png
