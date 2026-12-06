@@ -1,15 +1,12 @@
 Client logos for the strip under the homepage hero.
 
-Name each file after the client as it's written in content/site.txt (clients:),
-in lower case with dashes, as .svg (best) or .png with a transparent background:
+Each file is named after the client as written in content/site.txt (clients:),
+in lower case with dashes: asics.png, ikon-pass.png, princess-cruises.png,
+frost-giant-studios.png, pechanga.png, stratasys.png, outdoor-channel.png.
 
-  asics.svg
-  ikon-pass.svg
-  princess-cruises.svg
-  frost-giant-studios.svg
-  pechanga.svg
-  stratasys.svg
-  outdoor-channel.svg
+The files here are white on transparent, 96px tall (shown at about half that,
+so they stay sharp on high-res screens). originals/ holds the same logos
+cleaned up at a larger size (209px tall) to make new versions from.
 
-Any color works: the site shows every logo in white. Until a file is here,
-that client shows as text.
+The site sizes each logo by its shape so wide and compact logos look balanced.
+Until a file exists for a client, that client shows as text.

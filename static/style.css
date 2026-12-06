@@ -62,7 +62,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.01
 .clients li { font: 600 16px var(--display); letter-spacing: .03em; text-transform: uppercase; color: #a9a7a1; white-space: nowrap; }
 .clients ul { align-items: center; }
 /* Logos are shown in white whatever color the file is; a white or transparent-background file works best */
-.clients li img { height: 30px; width: auto; max-width: 160px; object-fit: contain; filter: brightness(0) invert(1); opacity: .8; }
+.clients li img { width: auto; filter: brightness(0) invert(1); opacity: .85; }
 
 /* work grid */
 .work { padding-top: 72px; padding-bottom: 40px; }
@@ -154,6 +154,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.01
   .hero-text { padding-top: 150px; padding-bottom: 40px; }
   .clients ul { justify-content: flex-start; }
   .clients li { font-size: 15px; }
+  .clients li img { transform: scale(.8); transform-origin: left center; }
   .section-head h1, .section-head h2 { font-size: 32px; }
   .card-text { flex-direction: column; gap: 2px; }
   .about { padding-top: 40px; }
