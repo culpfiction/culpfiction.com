@@ -41,7 +41,9 @@ Optional fields, all one line each above the `---`:
 * `categories:` sets the filter buttons on the homepage: `Label: tag, tag; Label: tag`.
 * `email:` and `links:` (`Name=url; Name=url`) appear in the footer and on the About page.
 
-The About page text and photo are in `content/about.md`.
+The Contact page (at /contact/; the old /about/ and /Contact/ addresses show it too) uses the text and photo in `content/about.md`.
+
+Hovering a project card flips through three stills from across its first YouTube video. A `preview:` clip replaces that.
 
 Then run `python build.py` again.
 

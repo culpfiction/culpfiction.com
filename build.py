@@ -90,7 +90,7 @@ def fetch(url, dest):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=20) as r:
         data = r.read()
-    IMG_DIR.mkdir(parents=True, exist_ok=True)
+    dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(data)
     print(f"  saved  {dest.relative_to(ROOT)}")
 
@@ -238,8 +238,7 @@ def site_header(site, current=""):
     brand = (f'<img src="{logo}" alt="{esc(name)}, video and motion design" width="149" height="64">'
              if logo else f'<span class="wordmark">{esc(name)}</span>')
     nav = []
-    for label, href, key in (("Work", "/#work", "work"), ("About", "/about/", "about"),
-                             ("Contact", contact_href(site), "contact")):
+    for label, href, key in (("Work", "/#work", "work"), ("Contact", "/contact/", "contact")):
         cur = ' aria-current="page"' if key == current else ""
         nav.append(f'<a href="{href}"{cur}>{label}</a>')
     return (f'<header class="site-header"><div class="wrap">'
@@ -305,11 +304,12 @@ def page(site, title, content, desc="", current="", body_class=""):
 def card(p, cats):
     tags = " · ".join(esc(t) for t in p["tags"][:2])
     data_cats = " ".join(cats)
+    frames = f' data-frames="{esc(" ".join(p["frames"]))}"' if p.get("frames") else ""
     preview = ""
     if p["preview"]:
         preview = (f'<video class="card-preview" src="/{esc(p["preview"].lstrip("/"))}" muted loop playsinline '
                    f'preload="none" aria-hidden="true"></video>')
-    return f"""<li class="card" data-cats="{data_cats}">
+    return f"""<li class="card" data-cats="{data_cats}"{frames}>
   <a href="/{p['slug']}/">
     <span class="card-media"><img src="{esc(p['card_src'])}" alt="" loading="lazy">{preview}</span>
     <span class="card-text"><span class="card-title">{esc(p['title'])}</span><span class="card-tags">{tags}</span></span>
@@ -367,7 +367,7 @@ def home_page(site, projects, categories, reel):
     client_strip = ""
     if clients:
         client_strip = (f'<section class="clients" aria-label="Selected clients"><div class="wrap">'
-                        f'<p class="eyebrow muted">Selected clients</p><ul>{"".join(clients)}</ul></div></section>')
+                        f'<ul>{"".join(clients)}</ul></div></section>')
 
     hero_img = site.get("hero_src", "")
     media = f'<img class="hero-media" src="{esc(hero_img)}" alt="">' if hero_img else ""
@@ -450,7 +450,7 @@ def about_page(site, meta, body):
 <div class="about-top">
 {photo_html}
 <div class="about-text">
-<p class="eyebrow">About</p>
+<p class="eyebrow">Contact</p>
 <h1>{esc(meta.get("heading", "About"))}</h1>
 <div class="prose">{render_body(body, "about")}</div>
 </div>
@@ -473,12 +473,32 @@ def card_image(p):
     m = YT.search(url)
     if m:
         vid = m.group(1)
-        return localize(f"https://i.ytimg.com/vi/{vid}/maxresdefault.jpg", f"card-{p['slug']}",
-                        fallbacks=[yt_still(vid)])
+        yt = f"https://i.ytimg.com/vi/{vid}/"
+        return localize(yt + "maxresdefault.jpg", f"card-{p['slug']}",
+                        fallbacks=[yt + "maxres2.jpg", yt + "sddefault.jpg", yt_still(vid)])
     m = VM.search(url)
     if m and vimeo_thumb(m.group(1)):
-        return localize(vimeo_thumb(m.group(1)), f"card-{p['slug']}")
+        small = vimeo_thumb(m.group(1))
+        big = re.sub(r"_\d+(x\d+)?(\.\w+)?$", r"_1280x720\2", small)
+        return localize(big, f"card-{p['slug']}", fallbacks=[small])
     return p["thumb_src"]
+
+
+def hover_frames(p):
+    """Three stills from across the first YouTube video (YouTube makes these
+    automatically), shown in turn while a card is hovered."""
+    if p["preview"]:
+        return []
+    m = YT.search(first_video(p["body"]) or "")
+    if not m:
+        return []
+    yt = f"https://i.ytimg.com/vi/{m.group(1)}/"
+    frames = []
+    for n in (1, 2, 3):
+        src = localize(yt + f"maxres{n}.jpg", f"frames/{p['slug']}-{n}", fallbacks=[yt + f"hq{n}.jpg"])
+        if src:
+            frames.append(src)
+    return frames
 
 
 def build():
@@ -507,6 +527,7 @@ def build():
         p["html"] = render_body(p["body"], p["slug"], p["title"])
     for p in projects:
         p["card_src"] = card_image(p)
+        p["frames"] = hover_frames(p)
 
     reel = next((p for p in projects if p["featured"]), None)
     if site.get("hero_image"):
@@ -535,9 +556,10 @@ def build():
         meta, body = read_meta(about_file.read_text(encoding="utf-8"))
         if meta.get("image"):
             meta["image_src"] = localize(meta["image"], "about")
-        about = page(site, meta.get("title", "About"), about_page(site, meta, body), current="about")
-        write(OUT / "about" / "index.html", about)
+        about = page(site, meta.get("title", "Contact"), about_page(site, meta, body), current="contact")
+        write(OUT / "contact" / "index.html", about)
         write(OUT / "Contact" / "index.html", about)  # the old Cargo address
+        write(OUT / "about" / "index.html", about)
 
     tags = {}
     for p in projects:

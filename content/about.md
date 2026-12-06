@@ -1,4 +1,4 @@
-title: About
+title: Contact
 heading: I tell stories through video.
 image: https://payload.cargocollective.com/1/0/6062/56768/Bolinas%20ridge_1.jpg
 ---
