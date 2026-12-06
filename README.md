@@ -1,19 +1,5 @@
 # culpfiction.com
 
-Your old Cargo site rebuilt as a plain static website: 21 projects, all the text, tags, thumbnails and YouTube/Vimeo videos. It builds to ordinary HTML files with no database, no monthly fee and nothing to keep updated.
-The old page addresses still work (culpfiction.com/Stormgate, /filter/motion-design and so on), so links people already have won't break.
-
-## First run (do this BEFORE you cancel Cargo)
-
-1. Install Python 3 if you don't have it (python.org). Nothing else is needed.
-2. Open a terminal in this folder and run:
-
-       python build.py --serve
-
-   The first build downloads your thumbnails and logo from Cargo into `static/images/`,
-   so they belong to you from then on. Open http://localhost:8000 to preview. Press Ctrl+C to stop.
-3. Check that the output lists no "could not download" lines. If it does, run the build again.
-
 ## Adding or editing a project
 
 Each project is one text file in `content/projects/`. The number at the front sets the order on the page.
