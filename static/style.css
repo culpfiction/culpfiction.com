@@ -154,17 +154,32 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.01
 @media (max-width: 640px) {
   :root { --gutter: 16px; }
   body { font-size: 16px; }
-  .brand img { height: 90px; }
-  .site-nav { gap: 22px; }
-  .hero { min-height: 560px; height: auto; }
-  .hero-text { padding-top: 170px; padding-bottom: 40px; }
-  .clients ul { justify-content: flex-start; }
-  .clients li { font-size: 15px; }
-  .clients li img { transform: scale(.8); transform-origin: left center; }
+  /* header: logo left, Work/Contact right, on one line */
+  .site-header .wrap { flex-wrap: nowrap; gap: 12px; }
+  .brand img { height: 72px; }
+  .site-nav { gap: 18px; flex-shrink: 0; }
+  /* hero: shorter, text and buttons sit near the bottom */
+  .hero { min-height: 0; height: auto; }
+  .hero-text { padding-top: 124px; padding-bottom: 28px; }
+  .hero h1 { margin-bottom: 22px; }
+  .hero-actions { flex-wrap: nowrap; gap: 10px; }
+  .hero-actions .btn { flex: 1 1 0; justify-content: center; height: 46px; padding: 0 12px; font-size: 15px; gap: 8px; white-space: nowrap; }
+  /* client logos: rows of three, a short last row is centred */
+  .clients .wrap { padding-top: 22px; padding-bottom: 22px; }
+  .clients ul { justify-content: center; gap: 16px 12px; }
+  .clients li { font-size: 15px; flex: 0 0 calc((100% - 24px) / 3); display: flex; justify-content: center; }
+  .clients li img { transform: scale(.8); transform-origin: center; }
+  .work { padding-top: 36px; }
+  .section-head { margin-bottom: 24px; }
+  .chip { padding: 0 14px; }
   .section-head h1, .section-head h2 { font-size: 32px; }
   .card-text { flex-direction: column; gap: 2px; }
   .about { padding-top: 40px; }
   .about-lists { margin-top: 56px; }
+}
+@media (max-width: 350px) {
+  .brand img { height: 60px; }
+  .site-nav { gap: 14px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

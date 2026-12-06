@@ -17,4 +17,4 @@ services: Full Service Video, Motion Design, Game Publishing, Cinematography, Dr
 
 categories: Video: editing, video editing, short form editing, editing timelapse, producing, Broadcast Spot, cinematography, documentary, documentary television, reality television; Motion: motion design, animation, compositing, design; Games: games
 
-links: Instagram=https://www.instagram.com/c.ulpfiction/; LinkedIn=https://www.linkedin.com/in/culpfiction; IMDb=http://www.imdb.com/name/nm4037429/; Staffmeup=http://staffmeup.com/profile/id/46611
+links: Instagram=https://www.instagram.com/c.ulpfiction/; LinkedIn=https://www.linkedin.com/in/culpfiction; IMDb=http://www.imdb.com/name/nm4037429/
