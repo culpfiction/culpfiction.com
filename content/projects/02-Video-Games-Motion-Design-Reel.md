@@ -1,5 +1,5 @@
 title: Video, Games, Motion Design Reel
-tags:
+tags: games, motion design, cinematography
 thumb: https://payload.cargocollective.com/1/0/6062/56767/prt_320x210_1526093524.jpg
 featured: yes
 ---

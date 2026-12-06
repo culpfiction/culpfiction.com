@@ -1,5 +1,5 @@
 title: Princess Cruise Lines
-tags:
+tags: editing, motion design
 thumb:
 ---
 https://www.youtube.com/watch?v=UxNCHg-lL2A
