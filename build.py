@@ -110,10 +110,10 @@ def localize(url, name, fallbacks=()):
             ext = ".jpg"
         dest = IMG_DIR / f"{name}{ext}"
         if dest.exists():
-            return "/images/" + dest.name
+            return "/images/" + dest.relative_to(IMG_DIR).as_posix()
         try:
             fetch(u, dest)
-            return "/images/" + dest.name
+            return "/images/" + dest.relative_to(IMG_DIR).as_posix()
         except Exception as e:  # noqa: BLE001
             if i == len(urls) - 1:
                 print(f"  ! could not download {u} ({e}); using the remote link")
