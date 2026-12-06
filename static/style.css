@@ -60,7 +60,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.01
 .clients .eyebrow { margin: 0; flex: 0 0 auto; }
 .clients ul { list-style: none; margin: 0; padding: 0; flex: 1 1 600px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 24px; }
 .clients li { font: 600 16px var(--display); letter-spacing: .03em; text-transform: uppercase; color: #a9a7a1; white-space: nowrap; }
-.clients li img { height: 28px; width: auto; opacity: .75; }
+.clients ul { align-items: center; }
+/* Logos are shown in white whatever color the file is; a white or transparent-background file works best */
+.clients li img { height: 30px; width: auto; max-width: 160px; object-fit: contain; filter: brightness(0) invert(1); opacity: .8; }
 
 /* work grid */
 .work { padding-top: 72px; padding-bottom: 40px; }
