@@ -5,7 +5,7 @@ logo: images/logo.png
 email: culpfiction@gmail.com
 
 eyebrow: Video · Motion · Games
-tagline: 3D for game trailers, motion design and editing for brands and television.
+tagline: Content that moves. | Stories that stick.
 
 clients: ASICS, IKON PASS, Princess Cruises, Frost Giant Studios, Pechanga, Stratasys, Outdoor Channel
 clients_full: ASICS, Ikon Pass, Princess Cruises, Frost Giant Studios, Pechanga Resort Casino, Stratasys, Outdoor Channel, GPAA

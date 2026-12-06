@@ -384,13 +384,16 @@ def home_page(site, projects, categories, reel):
                            '<button type="button" class="reel-close" aria-label="Close">&times;</button>'
                            '<div class="reel-frame"></div></dialog>')
 
+    lines = split_list(site.get("tagline", site.get("description", "")), "|")
+    tagline_html = "".join(f'<span class="line">{esc(l)}</span>' for l in lines)
+
     filters, cards = grid(projects, categories, with_filters=True)
     return f"""<section class="hero">
 {media}
 <div class="hero-shade"></div>
 <div class="wrap hero-text">
 <p class="eyebrow">{esc(site.get("eyebrow", ""))}</p>
-<h1>{esc(site.get("tagline", site.get("description", "")))}</h1>
+<h1>{tagline_html}</h1>
 <div class="hero-actions">{reel_btn}<a class="btn btn-ghost" href="#work">See the work</a></div>
 </div>
 </section>
