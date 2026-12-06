@@ -1,5 +1,12 @@
 // culpfiction.com — small enhancements; the site works without them.
 (function () {
+  // Respect "reduce motion": keep the hero video on its first frame.
+  var heroVideo = document.querySelector("video.hero-media");
+  if (heroVideo && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    heroVideo.removeAttribute("autoplay");
+    heroVideo.pause();
+  }
+
   // Click-to-play videos: swap the still image for the real player.
   document.addEventListener("click", function (e) {
     var btn = e.target.closest(".video-play");

@@ -371,8 +371,13 @@ def home_page(site, projects, categories, reel):
     hero_img = site.get("hero_src", "")
     media = f'<img class="hero-media" src="{esc(hero_img)}" alt="">' if hero_img else ""
     if site.get("hero_video"):
-        media = (f'<video class="hero-media" src="/{esc(site["hero_video"].lstrip("/"))}" poster="{esc(hero_img)}" '
-                 f'autoplay muted loop playsinline aria-hidden="true"></video>')
+        sources = ""
+        if site.get("hero_video_small"):
+            sources += (f'<source src="/{esc(site["hero_video_small"].lstrip("/"))}" type="video/mp4" '
+                        f'media="(max-width: 800px)">')
+        sources += f'<source src="/{esc(site["hero_video"].lstrip("/"))}" type="video/mp4">'
+        media = (f'<video class="hero-media" poster="{esc(hero_img)}" autoplay muted loop playsinline '
+                 f'preload="auto" aria-hidden="true">{sources}</video>')
 
     reel_btn = reel_dialog = ""
     if reel:

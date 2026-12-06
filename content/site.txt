@@ -6,6 +6,9 @@ email: culpfiction@gmail.com
 phone: 951.834.3998
 
 eyebrow: Video · Motion · Games
+hero_video: video/hero.mp4
+hero_video_small: video/hero-720.mp4
+hero_image: images/hero-poster.jpg
 tagline: Content that hits. | Stories that move.
 
 clients: ASICS, IKON PASS, Princess Cruises, Frost Giant Studios, Pechanga, Stratasys, Outdoor Channel

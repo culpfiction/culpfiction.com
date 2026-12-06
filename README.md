@@ -35,7 +35,7 @@ Optional fields, all one line each above the `---`:
 ## Site settings (`content/site.txt`)
 
 * `tagline:` and `eyebrow:` are the big headline and the small blue line above it on the homepage. Split the headline into lines with `|`.
-* `hero_image:` sets the homepage background image. Leave it out to use the reel's video still. `hero_video:` (e.g. `images/hero.mp4`) plays a silent looping clip there instead; 10–15 seconds, under about 8 MB.
+* `hero_image:` sets the homepage background image. Leave it out to use the reel's video still. `hero_video:` plays a silent looping clip there instead, and `hero_video_small:` is a 1280×720 copy that phones get. Both live in `static/video/`.
 * `clients:` is the strip under the hero. To show a logo instead of a name, put `static/images/clients/<name>.svg` (or `.png`) in place, e.g. `frost-giant.svg` for "Frost Giant". White logos suit the dark background.
 * `clients_full:` and `services:` are the lists on the About page.
 * `categories:` sets the filter buttons on the homepage: `Label: tag, tag; Label: tag`.
