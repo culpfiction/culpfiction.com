@@ -1,5 +1,16 @@
 title: culpfiction
 owner: Chris Culp
 description: Chris Culp: video, games and motion design. 3D for game trailers, motion design, editing and cinematography for brands and television.
-logo: https://media.cargocollective.com/1/0/6062/headerimg/Website-Header_v3.png
-email:
+logo: images/header.png
+email: culpfiction@gmail.com
+
+eyebrow: Video · Games · Motion Design
+tagline: 3D for game trailers, motion design and editing for brands and television.
+
+clients: ASICS, IKON PASS, Princess Cruises, Frost Giant Studios, Pechanga, Stratasys, Outdoor Channel
+clients_full: ASICS, Ikon Pass, Princess Cruises, Frost Giant Studios, Pechanga Resort Casino, Stratasys, Outdoor Channel, GPAA
+services: 3D & cinematics for game trailers, Motion design, Editing, Cinematography, Producing
+
+categories: Games: games; Motion Design: motion design, animation, compositing, design; Editing: editing, video editing, short form editing, editing timelapse, producing, Broadcast Spot; Cinematography: cinematography; Documentary & TV: documentary, documentary television, reality television
+
+links: LinkedIn=https://www.linkedin.com/in/culpfiction; IMDb=http://www.imdb.com/name/nm4037429/; Staffmeup=http://staffmeup.com/profile/id/46611
