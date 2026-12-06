@@ -337,11 +337,24 @@ def grid(projects, categories, with_filters=False):
 
 
 # ---------------------------------------------------------------- pages
+def png_size(path):
+    """Width and height of a PNG, read from its header (no image library needed)."""
+    with open(path, "rb") as f:
+        head = f.read(24)
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
 def client_logo(name):
+    """(src, display height) for a client's logo file, or None. Wide logos are
+    shown shorter and compact ones taller, so they all look about the same size."""
     for ext in (".svg", ".png"):
         f = IMG_DIR / "clients" / f"{slugify(name).lower()}{ext}"
         if f.exists():
-            return f"/images/clients/{f.name}"
+            height = 34
+            if ext == ".png":
+                w, h = png_size(f)
+                height = round(max(28, min(54, 56 * (w / h) ** -0.4)))
+            return f"/images/clients/{f.name}", height
     return None
 
 
@@ -349,7 +362,8 @@ def home_page(site, projects, categories, reel):
     clients = []
     for c in split_list(site.get("clients")):
         logo = client_logo(c)
-        clients.append(f'<li><img src="{logo}" alt="{esc(c)}"></li>' if logo else f"<li>{esc(c)}</li>")
+        clients.append(f'<li><img src="{logo[0]}" alt="{esc(c)}" style="height:{logo[1]}px"></li>'
+                       if logo else f"<li>{esc(c)}</li>")
     client_strip = ""
     if clients:
         client_strip = (f'<section class="clients" aria-label="Selected clients"><div class="wrap">'
