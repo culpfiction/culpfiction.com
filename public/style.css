@@ -1,0 +1,57 @@
+/* culpfiction.com: matches the original Cargo look (dark, grey Arial, 320x210 thumbnail grid) */
+:root {
+  --bg: #141414;
+  --text: #aaa;
+  --heading: #ccc;
+  --link: #ddd;
+  --muted: #777;
+  --hover: #fff;
+  --max: 1000px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.6 Arial, Helvetica, sans-serif;
+}
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--hover); }
+
+.site-header { max-width: var(--max); margin: 0 auto; padding: 0 16px; }
+.brand { display: inline-block; }
+.brand img { display: block; max-width: 100%; height: auto; }
+.wordmark { display: inline-block; padding: 40px 0; font-size: 28px; font-weight: bold; color: #eee; letter-spacing: .02em; }
+
+main { max-width: var(--max); margin: 0 auto; padding: 0 16px; }
+
+.project { max-width: 960px; margin: 0 auto 48px; }
+.project h1 { font-size: 15px; color: var(--heading); text-align: center; margin: 16px 0 18px; }
+.project h2 { font-size: 15px; color: var(--heading); margin: 32px 0 14px; }
+.project p { margin: 0 0 14px; }
+.project .img img { max-width: 100%; height: auto; }
+
+.video { position: relative; aspect-ratio: 16 / 9; margin: 0 0 18px; background: #000; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.filter-title { font-size: 15px; color: var(--heading); margin: 16px 0 24px; }
+.filter-title a { font-size: 12px; font-weight: normal; color: var(--muted); margin-left: 8px; }
+
+.grid {
+  list-style: none; margin: 0 0 48px; padding: 0;
+  display: grid; gap: 28px 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.grid li { min-width: 0; }
+.grid .thumb { display: block; aspect-ratio: 320 / 210; overflow: hidden; background: #222; }
+.grid .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .2s; }
+.grid .thumb:hover img { opacity: .75; }
+.grid .title { display: block; margin-top: 6px; font-weight: bold; color: var(--heading); }
+.grid .title:hover { color: var(--hover); }
+.grid .tags, .grid .tags a { color: var(--muted); font-size: 12px; }
+.grid .tags a:hover { color: var(--hover); }
+.grid li.current .title { color: var(--hover); }
+
+.site-footer { max-width: var(--max); margin: 0 auto; padding: 24px 16px 40px; color: var(--muted); font-size: 12px; }
+.site-footer a { color: var(--muted); }

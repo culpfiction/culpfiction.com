@@ -1,0 +1,5 @@
+title: culpfiction
+owner: Chris Culp
+description: Chris Culp: video, games and motion design. 3D for game trailers, motion design, editing and cinematography for brands and television.
+logo: https://media.cargocollective.com/1/0/6062/headerimg/Website-Header_v3.png
+email:
