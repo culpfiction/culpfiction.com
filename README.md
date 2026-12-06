@@ -45,9 +45,11 @@ Then run `python build.py` again.
 
 ## Putting it online (Porkbun)
 
-Upload **everything inside the `public/` folder** (not the folder itself) to your web root:
+The site publishes itself. Every push to `main` runs `.github/workflows/publish.yml`, which
+builds the site and puts the finished `public/` folder on the `live` branch.
+Porkbun Static Hosting is connected to the `live` branch, so the site updates a minute or two after each push.
 
-* **Porkbun Static Hosting**: in Porkbun, open Domain Management → culpfiction.com → Hosting and choose Static Hosting. Upload the contents of `public/` (or zip them first), or connect a GitHub repo.
-* **Porkbun shared hosting (cPanel)**: in File Manager, upload the files into `public_html/`, or use FTP (e.g. FileZilla).
+To change the site: edit `content/`, push to `main`, done. You can check the run under the repo's **Actions** tab.
 
-Whenever you change something, rebuild and upload `public/` again.
+One-time Porkbun setup (already done once it's live): Domain Management → culpfiction.com →
+Static Hosting → GitHub Connect → connect → pick this repo → branch **live**.
