@@ -11,6 +11,6 @@ clients: ASICS, IKON PASS, Princess Cruises, Frost Giant Studios, Pechanga, Stra
 clients_full: ASICS, Ikon Pass, Princess Cruises, Frost Giant Studios, Pechanga Resort Casino, Stratasys, Outdoor Channel, GPAA
 services: 3D & cinematics for game trailers, Motion design, Editing, Cinematography, Producing
 
-categories: Games: games; Motion Design: motion design, animation, compositing, design; Editing: editing, video editing, short form editing, editing timelapse, producing, Broadcast Spot; Cinematography: cinematography; Documentary & TV: documentary, documentary television, reality television
+categories: Video: editing, video editing, short form editing, editing timelapse, producing, Broadcast Spot, cinematography, documentary, documentary television, reality television; Motion: motion design, animation, compositing, design; Games: games
 
 links: LinkedIn=https://www.linkedin.com/in/culpfiction; IMDb=http://www.imdb.com/name/nm4037429/; Staffmeup=http://staffmeup.com/profile/id/46611
