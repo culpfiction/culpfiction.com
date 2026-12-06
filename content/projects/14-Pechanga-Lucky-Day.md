@@ -1,5 +1,5 @@
 title: Pechanga Lucky Day
-tags:
+tags: editing
 thumb:
 ---
 https://www.youtube.com/watch?v=Rdj46NyWX90

@@ -235,7 +235,7 @@ def contact_href(site):
 def site_header(site, current=""):
     logo = site.get("logo_path")
     name = site.get("title", "culpfiction")
-    brand = (f'<img src="{logo}" alt="{esc(name)}, video and motion design" width="149" height="64">'
+    brand = (f'<img src="{logo}" alt="{esc(name)}" width="285" height="128">'
              if logo else f'<span class="wordmark">{esc(name)}</span>')
     nav = []
     for label, href, key in (("Work", "/#work", "work"), ("Contact", "/contact/", "contact")):
