@@ -1,7 +1,6 @@
 title: Breaking Point Documentary Trailer
 tags: short form editing
 thumb: https://payload.cargocollective.com/1/0/6062/9922109/prt_320x210_1432572334.jpg
-hidden: yes
 ---
 https://vimeo.com/128112055
 

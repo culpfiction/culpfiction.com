@@ -1,7 +1,6 @@
 title: Tweaker Labs Explainer
 tags: motion design
 thumb: https://payload.cargocollective.com/1/0/6062/4414310/prt_320x210_1352587971.jpg
-hidden: yes
 ---
 https://vimeo.com/103523601
 

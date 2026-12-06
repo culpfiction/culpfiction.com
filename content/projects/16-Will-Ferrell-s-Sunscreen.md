@@ -1,7 +1,6 @@
 title: Will Ferrell's Sunscreen
 tags: animation
 thumb: https://payload.cargocollective.com/1/0/6062/61318/prt_320x210_1399611887.jpg
-hidden: yes
 ---
 https://vimeo.com/132564598
 
