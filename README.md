@@ -43,13 +43,25 @@ https://vimeo.com/123456789
 
 Then run `python build.py` again.
 
-## Putting it online (Porkbun)
+## Putting it online (GitHub Pages)
 
 The site publishes itself. Every push to `main` runs `.github/workflows/publish.yml`, which
-builds the site and puts the finished `public/` folder on the `live` branch.
-Porkbun Static Hosting is connected to the `live` branch, so the site updates a minute or two after each push.
+builds the site and deploys the `public/` folder to GitHub Pages, a minute or two after the push.
+You can watch each run under the repo's **Actions** tab.
 
-To change the site: edit `content/`, push to `main`, done. You can check the run under the repo's **Actions** tab.
+To change the site: edit `content/`, push to `main`, done.
 
-One-time Porkbun setup (already done once it's live): Domain Management → culpfiction.com →
-Static Hosting → GitHub Connect → connect → pick this repo → branch **live**.
+### One-time setup
+
+1. GitHub repo → **Settings → Pages** → Source: **GitHub Actions**.
+   Custom domain: `culpfiction.com`, then tick **Enforce HTTPS** once it lets you.
+2. Porkbun → Domain Management → culpfiction.com → **DNS**: remove the old Cargo / parking records for
+   the root and `www`, then add:
+
+   | Type  | Host  | Answer                  |
+   |-------|-------|-------------------------|
+   | A     | (blank) | 185.199.108.153       |
+   | A     | (blank) | 185.199.109.153       |
+   | A     | (blank) | 185.199.110.153       |
+   | A     | (blank) | 185.199.111.153       |
+   | CNAME | www   | culpfiction.github.io   |

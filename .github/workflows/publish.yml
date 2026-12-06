@@ -1,5 +1,5 @@
-# Builds the site on every push to main and publishes the finished public/
-# folder to the "live" branch. Porkbun Static Hosting is connected to "live".
+# Builds the site on every push to main and deploys public/ to GitHub Pages.
+# One-time setup: Settings -> Pages -> Source: "GitHub Actions", custom domain culpfiction.com.
 name: Publish site
 
 on:
@@ -8,31 +8,34 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-  group: publish
+  group: pages
   cancel-in-progress: true
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Build
         run: python build.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
 
-      - name: Publish public/ to the live branch
-        run: |
-          cd public
-          git init -q -b live
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Publish ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" live
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
