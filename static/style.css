@@ -31,8 +31,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.01
 
 /* header */
 .site-header { position: relative; z-index: 5; border-bottom: 1px solid var(--line); }
-.home .site-header { position: absolute; left: 0; right: 0; top: 0; border: 0; }
-.site-header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 20px; padding-bottom: 20px; }
+.home .site-header { position: absolute; left: 0; right: 0; top: 0; border-bottom-color: rgba(233,231,226,.14); }
+.site-header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 0; padding-bottom: 0; }
+.brand { display: block; }
 .brand img { height: 128px; width: auto; }
 .wordmark { font: 700 22px var(--display); letter-spacing: .06em; }
 .site-nav { display: flex; gap: 32px; font-size: 15px; font-weight: 500; }
@@ -132,6 +133,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.01
 .about-lists h2 { margin-bottom: 18px; }
 .about-lists ul { list-style: none; margin: 0; padding: 0; }
 .big-list { font: 500 21px/1.85 var(--display); }
+.phone { margin-top: -6px; }
+.muted { color: var(--muted); }
 .plain-list { font-size: 17px; line-height: 2; color: var(--body); }
 
 /* footer */

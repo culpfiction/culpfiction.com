@@ -435,7 +435,7 @@ def about_page(site, meta, body):
     photo = meta.get("image_src", "")
     photo_html = f'<img class="about-photo" src="{esc(photo)}" alt="">' if photo else ""
     services = "".join(f"<li>{esc(s)}</li>" for s in split_list(site.get("services")))
-    clients = "".join(f"<li>{esc(c)}</li>" for c in split_list(site.get("clients_full") or site.get("clients")))
+    clients = "".join(f"<li>{esc(c)}</li>" for c in split_list(site.get("clients_full")))
     lists = ""
     if services:
         lists += f'<section><h2 class="eyebrow muted">What I do</h2><ul class="big-list">{services}</ul></section>'
@@ -443,9 +443,14 @@ def about_page(site, meta, body):
         lists += f'<section><h2 class="eyebrow muted">Clients &amp; studios</h2><ul class="plain-list">{clients}</ul></section>'
     email = site.get("email", "")
     links = "".join(f"<li>{l}</li>" for l in social_links(site))
-    if email or links:
+    if email or links or site.get("phone"):
         mail = (f'<p><a class="accent" href="mailto:{obfuscate(email)}">{obfuscate(email)}</a></p>'
                 if email else "")
+        phone = site.get("phone", "")
+        if phone:
+            digits = re.sub(r"[^0-9+]", "", phone)
+            mail += f'<p class="phone"><a href="tel:{digits}">{esc(phone)}</a></p>'
+        links = links.replace('>Instagram</a>', '>Instagram <span class="muted">· DMs open</span></a>')
         lists += (f'<section id="get-in-touch"><h2 class="eyebrow muted">Get in touch</h2>{mail}'
                   f'<ul class="plain-list">{links}</ul></section>')
     return f"""<div class="wrap about">
@@ -510,6 +515,15 @@ def build():
             site["hero_src"] = localize(f"https://i.ytimg.com/vi/{m.group(1)}/maxresdefault.jpg", "hero",
                                         fallbacks=[yt_still(m.group(1))])
 
+    # Download every image before static/ is copied into public/.
+    about = None
+    about_file = CONTENT / "about.md"
+    if about_file.exists():
+        meta, body = read_meta(about_file.read_text(encoding="utf-8"))
+        if meta.get("image"):
+            meta["image_src"] = localize(meta["image"], "about")
+        about = (meta, body)
+
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(STATIC, OUT)
@@ -523,11 +537,8 @@ def build():
         nxt = projects[i + 1] if i + 1 < len(projects) else None
         write(OUT / p["slug"] / "index.html", page(site, p["title"], project_page(p, prev, nxt), desc))
 
-    about_file = CONTENT / "about.md"
-    if about_file.exists():
-        meta, body = read_meta(about_file.read_text(encoding="utf-8"))
-        if meta.get("image"):
-            meta["image_src"] = localize(meta["image"], "about")
+    if about:
+        meta, body = about
         about = page(site, meta.get("title", "Contact"), about_page(site, meta, body), current="contact")
         write(OUT / "contact" / "index.html", about)
         write(OUT / "Contact" / "index.html", about)  # the old Cargo address
