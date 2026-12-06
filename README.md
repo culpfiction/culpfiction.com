@@ -21,11 +21,27 @@ and a single line break stays a line break, which is handy for credits.
 https://vimeo.com/123456789
 ```
 
-* Paste a YouTube or Vimeo link on its own line and it becomes an embedded player.
-* `thumb:` is optional. Put an image in `static/images/` and write `images/name.jpg`. If you leave it blank, the project uses the first YouTube video's thumbnail. Images look best at 640×420.
+* Paste a YouTube or Vimeo link on its own line and it becomes a video. Pages show a still with a play button, and the player only loads when clicked, so pages open fast.
 * The page address comes from the file name: `22-My-New-Project.md` becomes `/My-New-Project/`.
-* Add `hidden: yes` to hide a project, or `featured: yes` to make it the video at the top of the homepage.
-* Site name, description and contact email are in `content/site.txt`.
+* Add `hidden: yes` to hide a project. `featured: yes` makes it the reel that the homepage's "Watch the reel" button plays.
+
+Optional fields, all one line each above the `---`:
+
+* `role:`, `client:`, `year:` show as a details row next to the project title.
+* `card:` is the big image for the homepage grid (16:9, at least 1280×720 looks best). Leave it out and the first video's still is used.
+* `preview:` is a short silent clip, e.g. `images/clips/stormgate.mp4`, that plays when someone hovers the card. Keep it 3–5 seconds, 16:9, under about 2 MB.
+* `thumb:` is the old small thumbnail, only used when there's no video still.
+
+## Site settings (`content/site.txt`)
+
+* `tagline:` and `eyebrow:` are the big headline and the small blue line above it on the homepage.
+* `hero_image:` sets the homepage background image. Leave it out to use the reel's video still. `hero_video:` (e.g. `images/hero.mp4`) plays a silent looping clip there instead; 10–15 seconds, under about 8 MB.
+* `clients:` is the strip under the hero. To show a logo instead of a name, put `static/images/clients/<name>.svg` (or `.png`) in place, e.g. `frost-giant.svg` for "Frost Giant". White logos suit the dark background.
+* `clients_full:` and `services:` are the lists on the About page.
+* `categories:` sets the filter buttons on the homepage: `Label: tag, tag; Label: tag`.
+* `email:` and `links:` (`Name=url; Name=url`) appear in the footer and on the About page.
+
+The About page text and photo are in `content/about.md`.
 
 Then run `python build.py` again.
 

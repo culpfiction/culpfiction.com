@@ -5,10 +5,11 @@ culpfiction.com site builder. No installs needed, just Python 3.8+.
   python build.py            build the site into ./public
   python build.py --serve    build, then preview at http://localhost:8000
 
-Edit content in content/projects/*.md and settings in content/site.txt,
-then run the build again and upload the contents of ./public to your host.
+Edit content in content/projects/*.md, content/about.md and content/site.txt,
+then run the build again. Pushing to GitHub rebuilds and publishes the site.
 """
 import html
+import json
 import os
 import re
 import shutil
@@ -21,6 +22,8 @@ CONTENT = ROOT / "content"
 STATIC = ROOT / "static"
 OUT = ROOT / "public"
 IMG_DIR = STATIC / "images"
+FONTS = ("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600"
+         "&family=Space+Grotesk:wght@500;600;700&display=swap")
 
 
 # ---------------------------------------------------------------- reading
@@ -35,6 +38,10 @@ def read_meta(text):
     return meta, body.lstrip("-").strip("\n")
 
 
+def split_list(value, sep=","):
+    return [v.strip() for v in (value or "").split(sep) if v.strip()]
+
+
 def load_site():
     meta, _ = read_meta((CONTENT / "site.txt").read_text(encoding="utf-8") + "\n---")
     return meta
@@ -45,12 +52,16 @@ def load_projects():
     for f in sorted((CONTENT / "projects").glob("*.md")):
         meta, body = read_meta(f.read_text(encoding="utf-8"))
         slug = meta.get("slug") or re.sub(r"^\d+[-_ ]*", "", f.stem)
-        tags = [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
         projects.append({
             "slug": slug,
             "title": meta.get("title", slug),
-            "tags": tags,
+            "tags": split_list(meta.get("tags")),
             "thumb": meta.get("thumb", ""),
+            "card": meta.get("card", ""),
+            "preview": meta.get("preview", ""),
+            "role": meta.get("role", ""),
+            "client": meta.get("client", ""),
+            "year": meta.get("year", ""),
             "featured": meta.get("featured", "").lower() in ("yes", "true"),
             "hidden": meta.get("hidden", "").lower() in ("yes", "true"),
             "body": body,
@@ -58,54 +69,115 @@ def load_projects():
     return projects
 
 
-def tag_slug(tag):
-    return re.sub(r"[^A-Za-z0-9]+", "-", tag).strip("-")
+def slugify(text):
+    return re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-")
+
+
+tag_slug = slugify
+
+
+def esc(text):
+    return html.escape(text or "")
+
+
+def obfuscate(text):
+    """Write an email address as HTML character codes to slow down spam bots."""
+    return "".join(f"&#{ord(c)};" for c in text)
+
+
+# ---------------------------------------------------------------- images
+def fetch(url, dest):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        data = r.read()
+    IMG_DIR.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+    print(f"  saved  {dest.relative_to(ROOT)}")
+
+
+def localize(url, name, fallbacks=()):
+    """Download a remote image into static/images once; return the site path.
+    Tries each URL in turn. If every download fails, keep using the last
+    remote URL (and say so)."""
+    urls = [u for u in (url, *fallbacks) if u]
+    if not urls:
+        return ""
+    if not urls[0].startswith(("http://", "https://")):
+        return "/" + urls[0].lstrip("/")
+    for i, u in enumerate(urls):
+        ext = os.path.splitext(u.split("?")[0])[1].lower()
+        if ext not in (".jpg", ".jpeg", ".png", ".gif", ".webp"):
+            ext = ".jpg"
+        dest = IMG_DIR / f"{name}{ext}"
+        if dest.exists():
+            return "/images/" + dest.name
+        try:
+            fetch(u, dest)
+            return "/images/" + dest.name
+        except Exception as e:  # noqa: BLE001
+            if i == len(urls) - 1:
+                print(f"  ! could not download {u} ({e}); using the remote link")
+    return urls[-1]
 
 
 # ---------------------------------------------------------------- videos
 YT = re.compile(r"(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([\w-]{11})")
 VM = re.compile(r"vimeo\.com/(?:video/)?(\d+)")
+_vimeo_cache = {}
 
 
-def video_embed(url):
+def vimeo_thumb(vid):
+    """Ask Vimeo for a video's still image (no account needed)."""
+    if vid not in _vimeo_cache:
+        try:
+            req = urllib.request.Request(f"https://vimeo.com/api/v2/video/{vid}.json",
+                                         headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                _vimeo_cache[vid] = json.load(r)[0].get("thumbnail_large", "")
+        except Exception:  # noqa: BLE001
+            _vimeo_cache[vid] = ""
+    return _vimeo_cache[vid]
+
+
+def yt_still(vid):
+    return f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+
+
+def video_info(url):
+    """(embed src, still image) for a YouTube or Vimeo link, or None."""
     m = YT.search(url)
     if m:
-        src = f"https://www.youtube-nocookie.com/embed/{m.group(1)}?rel=0"
-        return f'<div class="video"><iframe src="{src}" title="YouTube video" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
+        return (f"https://www.youtube-nocookie.com/embed/{m.group(1)}?rel=0&autoplay=1",
+                yt_still(m.group(1)))
     m = VM.search(url)
     if m:
-        src = f"https://player.vimeo.com/video/{m.group(1)}?byline=0&portrait=0&title=0"
-        return f'<div class="video"><iframe src="{src}" title="Vimeo video" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>'
+        return (f"https://player.vimeo.com/video/{m.group(1)}?byline=0&portrait=0&title=0&autoplay=1",
+                vimeo_thumb(m.group(1)))
     return None
 
 
-def first_youtube_id(body):
-    m = YT.search(body)
-    return m.group(1) if m else None
+def video_embed(url, label="video"):
+    """A still image with a play button. The real player only loads on click,
+    which keeps pages fast."""
+    info = video_info(url)
+    if not info:
+        return None
+    src, still = info
+    img = f'<img src="{esc(still)}" alt="" loading="lazy">' if still else ""
+    noscript_src = src.replace("&autoplay=1", "")
+    return (f'<div class="video" data-src="{esc(src)}">'
+            f'<button type="button" class="video-play" aria-label="Play {esc(label)}">{img}'
+            f'<span class="play-icon" aria-hidden="true"></span></button>'
+            f'<noscript><iframe src="{esc(noscript_src)}" title="{esc(label)}" allowfullscreen></iframe></noscript>'
+            f'</div>')
 
 
-# ---------------------------------------------------------------- images
-def localize(url, name):
-    """Download a remote image into static/images once; return the site path.
-    If the download fails, keep using the remote URL (and say so)."""
-    if not url or not url.startswith(("http://", "https://")):
-        return url
-    ext = os.path.splitext(url.split("?")[0])[1].lower() or ".jpg"
-    if ext not in (".jpg", ".jpeg", ".png", ".gif", ".webp"):
-        ext = ".jpg"
-    dest = IMG_DIR / f"{name}{ext}"
-    if not dest.exists():
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=20) as r:
-                data = r.read()
-            IMG_DIR.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(data)
-            print(f"  saved  {dest.relative_to(ROOT)}")
-        except Exception as e:  # noqa: BLE001
-            print(f"  ! could not download {url} ({e}); using the remote link")
-            return url
-    return "/images/" + dest.name
+def first_video(body):
+    for line in body.splitlines():
+        line = line.strip()
+        if YT.search(line) or VM.search(line):
+            return line
+    return None
 
 
 # ---------------------------------------------------------------- text
@@ -116,7 +188,10 @@ def inline(text):
     links = []
 
     def keep(m):
-        links.append(f'<a href="{m.group(2)}" target="_blank" rel="noopener">{m.group(1)}</a>')
+        href = m.group(2)
+        ext = href.startswith(("http://", "https://"))
+        attrs = ' target="_blank" rel="noopener"' if ext else ""
+        links.append(f'<a href="{href}"{attrs}>{m.group(1)}</a>')
         return f"\x00{len(links) - 1}\x00"
 
     t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", keep, t)
@@ -125,7 +200,7 @@ def inline(text):
     return re.sub(r"\x00(\d+)\x00", lambda m: links[int(m.group(1))], t)
 
 
-def render_body(body, slug):
+def render_body(body, slug, title="video"):
     out = []
     img_n = 0
     for block in re.split(r"\n\s*\n", body.strip()):
@@ -134,7 +209,7 @@ def render_body(body, slug):
             continue
         lines = block.splitlines()
         if len(lines) == 1 and re.fullmatch(r"https?://\S+", block) and video_embed(block):
-            out.append(video_embed(block))
+            out.append(video_embed(block, title))
         elif block.startswith("## "):
             out.append(f"<h2>{inline(block[3:])}</h2>")
         elif block.startswith("# "):
@@ -142,65 +217,254 @@ def render_body(body, slug):
         elif m := re.fullmatch(r"!\[([^\]]*)\]\(([^)\s]+)\)", block):
             img_n += 1
             src = localize(m.group(2), f"{slug}-{img_n}")
-            out.append(f'<p class="img"><img src="{src}" alt="{html.escape(m.group(1))}" loading="lazy"></p>')
+            out.append(f'<p class="img"><img src="{src}" alt="{esc(m.group(1))}" loading="lazy"></p>')
         else:
             out.append("<p>" + "<br>\n".join(inline(l) for l in lines) + "</p>")
     return "\n".join(out)
 
 
-# ---------------------------------------------------------------- pages
-def page(site, title, content, desc=""):
+# ---------------------------------------------------------------- shared pieces
+PLAY_SVG = '<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.5v13l12-6.5z" fill="currentColor"/></svg>'
+
+
+def contact_href(site):
+    email = site.get("email", "")
+    return "mailto:" + obfuscate(email) if email else "/about/"
+
+
+def site_header(site, current=""):
+    logo = site.get("logo_path")
+    name = site.get("title", "culpfiction")
+    brand = (f'<img src="{logo}" alt="{esc(name)}, video and motion design" width="149" height="64">'
+             if logo else f'<span class="wordmark">{esc(name)}</span>')
+    nav = []
+    for label, href, key in (("Work", "/#work", "work"), ("About", "/about/", "about"),
+                             ("Contact", contact_href(site), "contact")):
+        cur = ' aria-current="page"' if key == current else ""
+        nav.append(f'<a href="{href}"{cur}>{label}</a>')
+    return (f'<header class="site-header"><div class="wrap">'
+            f'<a href="/" class="brand">{brand}</a>'
+            f'<nav class="site-nav" aria-label="Main">{"".join(nav)}</nav>'
+            f'</div></header>')
+
+
+def social_links(site):
+    out = []
+    for pair in split_list(site.get("links"), ";"):
+        if "=" in pair:
+            label, url = pair.split("=", 1)
+            out.append(f'<a href="{esc(url.strip())}" target="_blank" rel="noopener">{esc(label.strip())}</a>')
+    return out
+
+
+def site_footer(site):
+    email = site.get("email", "")
+    cta = ""
+    if email:
+        cta = (f'<div><p class="eyebrow muted">Have a project in mind?</p>'
+               f'<a class="footer-email" href="mailto:{obfuscate(email)}">{obfuscate(email)}</a></div>')
+    links = social_links(site)
+    nav = f'<nav class="footer-links" aria-label="Elsewhere">{"".join(links)}</nav>' if links else ""
+    return (f'<footer class="site-footer" id="contact"><div class="wrap footer-top">{cta}{nav}</div>'
+            f'<div class="wrap footer-bottom">&copy; {esc(site.get("owner", ""))} &middot; {esc(site.get("title", ""))}</div>'
+            f'</footer>')
+
+
+def page(site, title, content, desc="", current="", body_class=""):
     name = site.get("title", "culpfiction")
     full = name if title == name else f"{title} | {name}"
-    logo = site.get("logo_path")
-    brand = (f'<img src="{logo}" alt="{html.escape(name)}" width="299" height="128">'
-             if logo else f'<span class="wordmark">{html.escape(name)}</span>')
-    email = site.get("email", "")
-    contact = f' &middot; <a href="mailto:{email}">{email}</a>' if email else ""
     desc = desc or site.get("description", "")
+    cls = f' class="{body_class}"' if body_class else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(full)}</title>
-<meta name="description" content="{html.escape(desc)}">
+<title>{esc(full)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta property="og:title" content="{esc(full)}">
+<meta property="og:description" content="{esc(desc)}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{FONTS}">
 <link rel="stylesheet" href="/style.css">
+<script src="/site.js" defer></script>
 </head>
-<body>
-<header class="site-header"><a href="/" class="brand">{brand}</a></header>
-<main>
+<body{cls}>
+<a class="skip" href="#main">Skip to content</a>
+{site_header(site, current)}
+<main id="main">
 {content}
 </main>
-<footer class="site-footer">&copy; {html.escape(site.get("owner", name))}{contact}</footer>
+{site_footer(site)}
 </body>
 </html>
 """
 
 
-def grid(projects, current=None):
-    cards = []
-    for p in projects:
-        tags = ", ".join(f'<a href="/filter/{tag_slug(t)}/">{html.escape(t)}</a>' for t in p["tags"])
-        cls = ' class="current"' if p["slug"] == current else ""
-        cards.append(f"""<li{cls}>
-  <a href="/{p['slug']}/" class="thumb"><img src="{p['thumb_src']}" alt="" width="320" height="210" loading="lazy"></a>
-  <a href="/{p['slug']}/" class="title">{html.escape(p['title'])}</a>
-  <div class="tags">{tags or "&nbsp;"}</div>
-</li>""")
-    return '<ul class="grid">\n' + "\n".join(cards) + "\n</ul>"
+def card(p, cats):
+    tags = " · ".join(esc(t) for t in p["tags"][:2])
+    data_cats = " ".join(cats)
+    preview = ""
+    if p["preview"]:
+        preview = (f'<video class="card-preview" src="/{esc(p["preview"].lstrip("/"))}" muted loop playsinline '
+                   f'preload="none" aria-hidden="true"></video>')
+    return f"""<li class="card" data-cats="{data_cats}">
+  <a href="/{p['slug']}/">
+    <span class="card-media"><img src="{esc(p['card_src'])}" alt="" loading="lazy">{preview}</span>
+    <span class="card-text"><span class="card-title">{esc(p['title'])}</span><span class="card-tags">{tags}</span></span>
+  </a>
+</li>"""
 
 
-def project_block(p):
-    return f"""<article class="project">
-<h1>{html.escape(p['title'])}</h1>
+def project_cats(p, categories):
+    tags = {t.lower() for t in p["tags"]}
+    return [slugify(label).lower() for label, members in categories if tags & members]
+
+
+def grid(projects, categories, with_filters=False):
+    filters = ""
+    if with_filters and categories:
+        used = {c for p in projects for c in project_cats(p, categories)}
+        buttons = ['<button type="button" class="chip" aria-pressed="true" data-filter="all">All</button>']
+        for label, _ in categories:
+            key = slugify(label).lower()
+            if key in used:
+                buttons.append(f'<button type="button" class="chip" aria-pressed="false" data-filter="{key}">{esc(label)}</button>')
+        filters = f'<div class="filters" role="group" aria-label="Filter work" hidden>{"".join(buttons)}</div>'
+    cards = "\n".join(card(p, project_cats(p, categories)) for p in projects)
+    return filters, f'<ul class="grid">\n{cards}\n</ul>'
+
+
+# ---------------------------------------------------------------- pages
+def client_logo(name):
+    for ext in (".svg", ".png"):
+        f = IMG_DIR / "clients" / f"{slugify(name).lower()}{ext}"
+        if f.exists():
+            return f"/images/clients/{f.name}"
+    return None
+
+
+def home_page(site, projects, categories, reel):
+    clients = []
+    for c in split_list(site.get("clients")):
+        logo = client_logo(c)
+        clients.append(f'<li><img src="{logo}" alt="{esc(c)}"></li>' if logo else f"<li>{esc(c)}</li>")
+    client_strip = ""
+    if clients:
+        client_strip = (f'<section class="clients" aria-label="Selected clients"><div class="wrap">'
+                        f'<p class="eyebrow muted">Selected clients</p><ul>{"".join(clients)}</ul></div></section>')
+
+    hero_img = site.get("hero_src", "")
+    media = f'<img class="hero-media" src="{esc(hero_img)}" alt="">' if hero_img else ""
+    if site.get("hero_video"):
+        media = (f'<video class="hero-media" src="/{esc(site["hero_video"].lstrip("/"))}" poster="{esc(hero_img)}" '
+                 f'autoplay muted loop playsinline aria-hidden="true"></video>')
+
+    reel_btn = reel_dialog = ""
+    if reel:
+        info = video_info(first_video(reel["body"]) or "")
+        if info:
+            reel_btn = (f'<a class="btn btn-primary" href="/{reel["slug"]}/" data-reel="{esc(info[0])}">'
+                        f'{PLAY_SVG}Watch the reel</a>')
+            reel_dialog = ('<dialog class="reel-dialog" aria-label="Reel">'
+                           '<button type="button" class="reel-close" aria-label="Close">&times;</button>'
+                           '<div class="reel-frame"></div></dialog>')
+
+    filters, cards = grid(projects, categories, with_filters=True)
+    return f"""<section class="hero">
+{media}
+<div class="hero-shade"></div>
+<div class="wrap hero-text">
+<p class="eyebrow">{esc(site.get("eyebrow", ""))}</p>
+<h1>{esc(site.get("tagline", site.get("description", "")))}</h1>
+<div class="hero-actions">{reel_btn}<a class="btn btn-ghost" href="#work">See the work</a></div>
+</div>
+</section>
+{client_strip}
+<section class="wrap work" id="work">
+<div class="section-head"><h2>Work</h2>{filters}</div>
+{cards}
+</section>
+{reel_dialog}"""
+
+
+def project_page(p, prev, nxt):
+    meta = [(k, p[k.lower()]) for k in ("Role", "Client", "Year") if p[k.lower()]]
+    meta_html = ""
+    if meta:
+        meta_html = '<dl class="meta">' + "".join(
+            f"<div><dt>{k}</dt><dd>{esc(v)}</dd></div>" for k, v in meta) + "</dl>"
+    tags = " · ".join(f'<a href="/filter/{tag_slug(t)}/">{esc(t)}</a>' for t in p["tags"])
+    pager = '<nav class="pager wrap" aria-label="More projects">'
+    if prev:
+        pager += f'<a href="/{prev["slug"]}/"><span>&larr; Previous</span><strong>{esc(prev["title"])}</strong></a>'
+    if nxt:
+        pager += f'<a class="next" href="/{nxt["slug"]}/"><span>Next &rarr;</span><strong>{esc(nxt["title"])}</strong></a>'
+    pager += "</nav>"
+    return f"""<article class="project wrap">
+<a class="back" href="/#work">&larr; All work</a>
+<header class="project-head">
+<div>{f'<p class="eyebrow">{tags}</p>' if tags else ""}<h1>{esc(p['title'])}</h1></div>
+{meta_html}
+</header>
+<div class="project-body">
 {p['html']}
-</article>"""
+</div>
+</article>
+{pager}"""
+
+
+def about_page(site, meta, body):
+    photo = meta.get("image_src", "")
+    photo_html = f'<img class="about-photo" src="{esc(photo)}" alt="">' if photo else ""
+    services = "".join(f"<li>{esc(s)}</li>" for s in split_list(site.get("services")))
+    clients = "".join(f"<li>{esc(c)}</li>" for c in split_list(site.get("clients_full") or site.get("clients")))
+    lists = ""
+    if services:
+        lists += f'<section><h2 class="eyebrow muted">What I do</h2><ul class="big-list">{services}</ul></section>'
+    if clients:
+        lists += f'<section><h2 class="eyebrow muted">Clients &amp; studios</h2><ul class="plain-list">{clients}</ul></section>'
+    email = site.get("email", "")
+    links = "".join(f"<li>{l}</li>" for l in social_links(site))
+    if email or links:
+        mail = (f'<p><a class="accent" href="mailto:{obfuscate(email)}">{obfuscate(email)}</a></p>'
+                if email else "")
+        lists += (f'<section id="get-in-touch"><h2 class="eyebrow muted">Get in touch</h2>{mail}'
+                  f'<ul class="plain-list">{links}</ul></section>')
+    return f"""<div class="wrap about">
+<div class="about-top">
+{photo_html}
+<div class="about-text">
+<p class="eyebrow">About</p>
+<h1>{esc(meta.get("heading", "About"))}</h1>
+<div class="prose">{render_body(body, "about")}</div>
+</div>
+</div>
+{f'<div class="about-lists">{lists}</div>' if lists else ""}
+</div>"""
 
 
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
+
+
+def card_image(p):
+    """A large still for the work grid: the card: field if set, otherwise the
+    first video's still at full size, otherwise the old Cargo thumbnail."""
+    if p["card"]:
+        return localize(p["card"], f"card-{p['slug']}")
+    url = first_video(p["body"]) or ""
+    m = YT.search(url)
+    if m:
+        vid = m.group(1)
+        return localize(f"https://i.ytimg.com/vi/{vid}/maxresdefault.jpg", f"card-{p['slug']}",
+                        fallbacks=[yt_still(vid)])
+    m = VM.search(url)
+    if m and vimeo_thumb(m.group(1)):
+        return localize(vimeo_thumb(m.group(1)), f"card-{p['slug']}")
+    return p["thumb_src"]
 
 
 def build():
@@ -212,40 +476,69 @@ def build():
     if site.get("logo"):
         site["logo_path"] = localize(site["logo"], "header")
 
+    categories = []
+    for part in split_list(site.get("categories"), ";"):
+        if ":" in part:
+            label, tags = part.split(":", 1)
+            categories.append((label.strip(), {t.lower() for t in split_list(tags)}))
+
     # Hidden projects get their images saved too, so they're kept even
     # after the old host goes away; they just aren't published.
     for p in everything:
         thumb = p["thumb"]
         if not thumb:
-            vid = first_youtube_id(p["body"])
-            thumb = f"https://img.youtube.com/vi/{vid}/mqdefault.jpg" if vid else ""
+            m = YT.search(first_video(p["body"]) or "")
+            thumb = f"https://img.youtube.com/vi/{m.group(1)}/mqdefault.jpg" if m else ""
         p["thumb_src"] = localize(thumb, f"thumb-{p['slug']}") or "/images/placeholder.svg"
-        p["html"] = render_body(p["body"], p["slug"])
+        p["html"] = render_body(p["body"], p["slug"], p["title"])
+    for p in projects:
+        p["card_src"] = card_image(p)
+
+    reel = next((p for p in projects if p["featured"]), None)
+    if site.get("hero_image"):
+        site["hero_src"] = localize(site["hero_image"], "hero")
+    elif reel:
+        m = YT.search(first_video(reel["body"]) or "")
+        if m:
+            site["hero_src"] = localize(f"https://i.ytimg.com/vi/{m.group(1)}/maxresdefault.jpg", "hero",
+                                        fallbacks=[yt_still(m.group(1))])
 
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(STATIC, OUT)
 
-    featured = next((p for p in projects if p["featured"]), projects[0] if projects else None)
-    home = (project_block(featured) if featured else "") + "\n" + grid(projects)
-    write(OUT / "index.html", page(site, site.get("title", "culpfiction"), home))
+    write(OUT / "index.html", page(site, site.get("title", "culpfiction"),
+                                   home_page(site, projects, categories, reel), current="work", body_class="home"))
 
-    for p in projects:
-        desc = re.sub(r"<[^>]+>", " ", p["html"])
-        desc = " ".join(desc.split())[:160]
-        write(OUT / p["slug"] / "index.html",
-              page(site, p["title"], project_block(p) + "\n" + grid(projects, p["slug"]), desc))
+    for i, p in enumerate(projects):
+        desc = " ".join(re.sub(r"<[^>]+>", " ", p["html"]).split())[:160]
+        prev = projects[i - 1] if i > 0 else None
+        nxt = projects[i + 1] if i + 1 < len(projects) else None
+        write(OUT / p["slug"] / "index.html", page(site, p["title"], project_page(p, prev, nxt), desc))
+
+    about_file = CONTENT / "about.md"
+    if about_file.exists():
+        meta, body = read_meta(about_file.read_text(encoding="utf-8"))
+        if meta.get("image"):
+            meta["image_src"] = localize(meta["image"], "about")
+        about = page(site, meta.get("title", "About"), about_page(site, meta, body), current="about")
+        write(OUT / "about" / "index.html", about)
+        write(OUT / "Contact" / "index.html", about)  # the old Cargo address
 
     tags = {}
     for p in projects:
         for t in p["tags"]:
             tags.setdefault(t, []).append(p)
     for t, ps in tags.items():
-        body = f'<h1 class="filter-title">{html.escape(t)} <a href="/">&times; show all</a></h1>\n' + grid(ps)
+        _, cards = grid(ps, categories)
+        body = (f'<section class="wrap work"><a class="back" href="/#work">&larr; All work</a>'
+                f'<div class="section-head"><h1>{esc(t)}</h1></div>{cards}</section>')
         write(OUT / "filter" / tag_slug(t) / "index.html", page(site, t, body))
 
+    _, cards = grid(projects, categories)
     write(OUT / "404.html", page(site, "Not found",
-          '<article class="project"><h1>Page not found</h1><p><a href="/">Back to the homepage</a></p></article>\n' + grid(projects)))
+          f'<section class="wrap work"><div class="section-head"><h1>Page not found</h1></div>'
+          f'<p class="lead">That page may have moved. Here is all the work instead.</p>{cards}</section>'))
     print(f"Done. {len(projects)} project pages, {len(tags)} tag pages -> {OUT.relative_to(ROOT)}/")
 
 
